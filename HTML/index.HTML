@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ignacio Pérez - CV</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+      color: #1f2933;
+    }
+
+    .cv {
+      max-width: 850px;
+      background: #ffffff;
+      margin: auto;
+      padding: 20px 30px;
+    }
+
+    h1 { font-size: 24px; margin-bottom: 2px; margin-top: 0; }
+
+    .contact { font-size: 12px; color: #4b5563; margin-bottom: 12px; }
+
+    h2 {
+      font-size: 13px;
+      border-bottom: 1.5px solid #e5e7eb;
+      padding-bottom: 3px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    p { font-size: 11px; line-height: 1.4; margin: 0 0 4px 0; }
+    ul { margin-top: 3px; margin-bottom: 3px; padding-left: 16px; }
+    li { margin-bottom: 1px; font-size: 11px; line-height: 1.35; }
+
+    .section-item { margin-bottom: 6px; }
+    .title { font-weight: 600; font-size: 11.5px; }
+    .subtitle { font-size: 11px; color: #6b7280; }
+
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .soft-skills-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 10px; }
+    .soft-skills-grid li { margin-bottom: 1px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .two-col > div > h2 { margin-top: 12px; }
+
+    /* Editable elements */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    [contenteditable="true"]:hover {
+      background: #f0f7ff;
+    }
+    [contenteditable="true"]:focus {
+      background: #e0f0ff;
+      box-shadow: 0 0 0 2px #93c5fd;
+    }
+
+    /* Translation indicator */
+    .translating {
+      position: relative;
+    }
+    .translating::after {
+      content: "⟳";
+      position: absolute;
+      right: -16px;
+      top: 0;
+      font-size: 12px;
+      animation: spin 1s linear infinite;
+      color: #2563eb;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toolbar */
+    .toolbar {
+      max-width: 850px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toolbar button {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .toolbar button:hover { transform: translateY(-1px); }
+    .toolbar button:active { transform: translateY(0); }
+
+    .btn-lang { background: #1f2933; color: #fff; }
+    .btn-lang:hover { background: #3d4f5f; }
+    .btn-lang.active { background: #2563eb; }
+
+    .btn-pdf { background: #dc2626; color: #fff; }
+    .btn-pdf:hover { background: #b91c1c; }
+
+    .btn-save { background: #059669; color: #fff; }
+    .btn-save:hover { background: #047857; }
+
+    .btn-history { background: #7c3aed; color: #fff; }
+    .btn-history:hover { background: #6d28d9; }
+
+    .hidden { display: none; }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1f2933;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 9999;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* History panel */
+    .history-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .history-overlay.open { display: flex; }
+
+    .history-panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 550px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .history-panel h3 {
+      margin: 0 0 20px 0;
+      font-size: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-panel .close-btn {
+      background: none; border: none; font-size: 22px;
+      cursor: pointer; color: #6b7280; padding: 0;
+    }
+    .history-panel .close-btn:hover { color: #1f2933; }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      transition: background 0.15s;
+    }
+    .history-item:hover { background: #f9fafb; }
+
+    .history-item .info { flex: 1; }
+    .history-item .info .date { font-size: 14px; font-weight: 600; color: #1f2933; }
+    .history-item .info .label { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+    .history-item .actions { display: flex; gap: 6px; }
+
+    .history-item .actions button {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-restore { background: #2563eb; color: #fff; }
+    .btn-restore:hover { background: #1d4ed8; }
+    .btn-delete { background: #fee2e2; color: #dc2626; }
+    .btn-delete:hover { background: #fecaca; }
+
+    .empty-history {
+      text-align: center;
+      padding: 30px;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    .edit-hint {
+      max-width: 850px;
+      margin: 0 auto 6px auto;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: right;
+    }
+
+    /* Format bar */
+    .format-bar {
+      max-width: 850px;
+      margin: 0 auto 8px auto;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .format-bar .sep {
+      width: 1px;
+      height: 24px;
+      background: #e5e7eb;
+      margin: 0 4px;
+    }
+
+    .format-bar button {
+      width: 32px;
+      height: 32px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: none;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #374151;
+      transition: all 0.15s;
+      padding: 0;
+    }
+    .format-bar button:hover { background: #f3f4f6; border-color: #d1d5db; }
+    .format-bar button.active { background: #e0e7ff; border-color: #93c5fd; color: #1d4ed8; }
+    .format-bar button[title]::after { content: none; }
+
+    .format-bar .size-display {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      min-width: 32px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .format-bar select {
+      padding: 4px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      font-size: 12px;
+      background: #fff;
+      color: #374151;
+      cursor: pointer;
+      outline: none;
+    }
+    .format-bar select:hover { border-color: #93c5fd; }
+
+    .format-bar input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 2px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .format-bar .group-label {
+      font-size: 10px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+
+    @media print {
+      body { padding: 0; margin: 0; background: white; }
+      .toolbar, .edit-hint, .toast, .history-overlay, .format-bar { display: none !important; }
+      .cv { padding: 15px 25px; }
+      .cv.hidden { display: none !important; }
+      .cv.print-target { display: block !important; }
+      [contenteditable="true"] { background: none !important; box-shadow: none !important; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 12px; margin-top: 10px; }
+      p { font-size: 10.5px; line-height: 1.35; }
+      li { font-size: 10.5px; margin-bottom: 1px; }
+      .section-item { margin-bottom: 5px; }
+      @page { size: A4; margin: 5mm; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- History overlay -->
+<div class="history-overlay" id="historyOverlay" onclick="if(event.target===this)closeHistory()">
+  <div class="history-panel">
+    <h3>
+      Versiones guardadas
+      <button class="close-btn" onclick="closeHistory()">&times;</button>
+    </h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button class="btn-lang active" id="btn-es" onclick="switchLang('es')">Español</button>
+  <button class="btn-lang" id="btn-en" onclick="switchLang('en')">English</button>
+  <button class="btn-save" onclick="saveVersion()">💾 Guardar versión</button>
+  <button class="btn-history" onclick="openHistory()">📋 Historial</button>
+  <button class="btn-pdf" onclick="exportPDF('es')">📄 PDF Español</button>
+  <button class="btn-pdf" onclick="exportPDF('en')">📄 PDF English</button>
+</div>
+
+<!-- Format bar -->
+<div class="format-bar" id="formatBar">
+  <span class="group-label">Tamaño</span>
+  <button onclick="changeFontSize(-1)" title="Achicar letra">A−</button>
+  <span class="size-display" id="sizeDisplay">11</span>
+  <button onclick="changeFontSize(1)" title="Agrandar letra">A+</button>
+  <div class="sep"></div>
+
+  <span class="group-label">Formato</span>
+  <button onclick="fmt('bold')" title="Negrita (Ctrl+B)" id="btnBold"><b>B</b></button>
+  <button onclick="fmt('italic')" title="Cursiva (Ctrl+I)" id="btnItalic"><i>I</i></button>
+  <button onclick="fmt('underline')" title="Subrayado (Ctrl+U)" id="btnUnderline"><u>U</u></button>
+  <button onclick="fmt('strikeThrough')" title="Tachado" id="btnStrike"><s>S</s></button>
+  <div class="sep"></div>
+
+  <span class="group-label">Color</span>
+  <input type="color" id="textColor" value="#1f2933" title="Color de texto" onchange="applyColor(this.value)">
+  <input type="color" id="bgColor" value="#ffffff" title="Color de resaltado" onchange="applyHighlight(this.value)">
+  <button onclick="clearFormatting()" title="Limpiar formato">✕</button>
+  <div class="sep"></div>
+
+  <span class="group-label">Fuente</span>
+  <select onchange="applyFont(this.value)" id="fontSelect" title="Tipografía">
+    <option value="Segoe UI">Segoe UI</option>
+    <option value="Arial">Arial</option>
+    <option value="Times New Roman">Times New Roman</option>
+    <option value="Georgia">Georgia</option>
+    <option value="Courier New">Courier New</option>
+    <option value="Verdana">Verdana</option>
+    <option value="Tahoma">Tahoma</option>
+  </select>
+  <div class="sep"></div>
+
+  <span class="group-label">Alinear</span>
+  <button onclick="fmt('justifyLeft')" title="Izquierda">⫷</button>
+  <button onclick="fmt('justifyCenter')" title="Centro">☰</button>
+  <button onclick="fmt('justifyRight')" title="Derecha">⫸</button>
+  <div class="sep"></div>
+
+  <button onclick="document.execCommand('undo')" title="Deshacer (Ctrl+Z)">↩</button>
+  <button onclick="document.execCommand('redo')" title="Rehacer (Ctrl+Y)">↪</button>
+</div>
+<div class="edit-hint">✏️ Hacé clic en cualquier texto para editarlo — se traduce automáticamente al otro idioma</div>
+
+<!-- ==================== ESPAÑOL ==================== -->
+<div class="cv" id="cv-es">
+
+  <h1 contenteditable="true" data-key="name">Ignacio Pérez</h1>
+  <div class="contact" contenteditable="true" data-key="contact-es">
+    Buenos Aires, Argentina · ignacio.perez.pereyro@gmail.com · 11-5503-3688
+  </div>
+
+  <h2>Perfil Profesional</h2>
+  <p contenteditable="true" data-key="profile">
+    Técnico en Desarrollo de Videojuegos y estudiante avanzado de la Licenciatura en Desarrollo de
+    Simuladores y Videojuegos, con experiencia en desarrollo de software, soporte técnico-académico
+    y resolución de problemas tecnológicos. Perfil técnico, analítico y orientado a soluciones,
+    con sólidos fundamentos en lógica, bases de datos y sistemas. Busco una oportunidad para crecer
+    profesionalmente en el área de tecnología e infraestructura.
+  </p>
+
+  <h2>Formación Académica</h2>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="edu1-title">Licenciatura en Desarrollo de Simuladores y Videojuegos – UAI</div>
+    <div class="subtitle" contenteditable="true" data-key="edu1-sub">En etapa final – Tesis en proceso</div>
+  </div>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="edu2-title">Técnico en Desarrollo de Videojuegos – UAI</div>
+    <div class="subtitle" contenteditable="true" data-key="edu2-sub">Título obtenido</div>
+  </div>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="edu3-title">Bachillerato Bilingüe en Ciencias Naturales – Balmoral College</div>
+  </div>
+
+  <h2>Experiencia</h2>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="exp1-title">Widow Games – Desarrollador Junior</div>
+    <ul>
+      <li contenteditable="true" data-key="exp1-1">Creación y edición de mapas para Fortnite</li>
+      <li contenteditable="true" data-key="exp1-2">Trabajo bajo consignas técnicas y tiempos de entrega</li>
+      <li contenteditable="true" data-key="exp1-3">Uso de herramientas digitales y entornos colaborativos</li>
+      <li contenteditable="true" data-key="exp1-4">Resolución de problemas técnicos y ajustes iterativos</li>
+    </ul>
+  </div>
+
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="exp2-title">Universidad Abierta Interamericana – Ayudante de Cátedra</div>
+    <ul>
+      <li contenteditable="true" data-key="exp2-1">Asistencia técnica y académica a estudiantes</li>
+      <li contenteditable="true" data-key="exp2-2">Soporte en trabajos prácticos y actividades de laboratorio</li>
+      <li contenteditable="true" data-key="exp2-3">Resolución de dudas técnicas</li>
+      <li contenteditable="true" data-key="exp2-4">Trabajo coordinado con docentes</li>
+    </ul>
+  </div>
+
+  <h2>Soporte Técnico &amp; Troubleshooting</h2>
+  <ul>
+    <li contenteditable="true" data-key="sup1">Diagnóstico y resolución de problemas de hardware y software</li>
+    <li contenteditable="true" data-key="sup2">Instalación y configuración de sistemas operativos</li>
+    <li contenteditable="true" data-key="sup3">Resolución de errores de sistema, drivers y aplicaciones</li>
+    <li contenteditable="true" data-key="sup4">Soporte a usuarios con distintos niveles de conocimiento técnico</li>
+    <li contenteditable="true" data-key="sup5">Aplicación de soluciones prácticas para fallas recurrentes</li>
+  </ul>
+
+  <h2>Conocimientos Técnicos</h2>
+  <div class="skills-grid">
+    <ul>
+      <li contenteditable="true" data-key="sk1"><strong>Sistemas:</strong> Linux (Ubuntu), Windows</li>
+      <li contenteditable="true" data-key="sk2"><strong>Programación:</strong> C#, Python, C++</li>
+      <li contenteditable="true" data-key="sk3"><strong>Desarrollo:</strong> Windows Forms, POO, ABM</li>
+    </ul>
+    <ul>
+      <li contenteditable="true" data-key="sk4"><strong>Bases de Datos:</strong> SQL, CRUD</li>
+      <li contenteditable="true" data-key="sk5"><strong>Herramientas:</strong> Git, IDEs</li>
+      <li contenteditable="true" data-key="sk6"><strong>Redes:</strong> Nociones generales</li>
+    </ul>
+  </div>
+
+  <h2>Habilidades Blandas</h2>
+  <ul class="soft-skills-grid">
+    <li contenteditable="true" data-key="soft1">Resolución de problemas</li>
+    <li contenteditable="true" data-key="soft2">Aprendizaje rápido</li>
+    <li contenteditable="true" data-key="soft3">Responsabilidad y compromiso</li>
+    <li contenteditable="true" data-key="soft4">Trabajo en equipo</li>
+    <li contenteditable="true" data-key="soft5">Comunicación clara</li>
+    <li contenteditable="true" data-key="soft6">Adaptabilidad</li>
+  </ul>
+
+  <div class="two-col">
+    <div>
+      <h2>Exámenes Internacionales</h2>
+      <ul>
+        <li contenteditable="true" data-key="exam1">Cambridge English: First (FCE) – B2</li>
+        <li contenteditable="true" data-key="exam2">IGCSE – Cambridge International</li>
+        <li contenteditable="true" data-key="exam3">DELF A1 – France Éducation International</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Idiomas</h2>
+      <ul>
+        <li contenteditable="true" data-key="lang1"><strong>Español:</strong> Nativo</li>
+        <li contenteditable="true" data-key="lang2"><strong>Inglés:</strong> Avanzado</li>
+        <li contenteditable="true" data-key="lang3"><strong>Francés:</strong> Básico</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== ENGLISH ==================== -->
+<div class="cv hidden" id="cv-en">
+
+  <h1 contenteditable="true" data-key="name">Ignacio Pérez</h1>
+  <div class="contact" contenteditable="true" data-key="contact-en">
+    Buenos Aires, Argentina · ignacio.perez.pereyro@gmail.com · +54 11 5503-3688
+  </div>
+
+  <h2>Professional Profile</h2>
+  <p contenteditable="true" data-key="profile">
+    Video Game Development Technician and advanced undergraduate student pursuing a Bachelor's degree
+    in Simulation and Video Game Development, with hands-on experience in software development,
+    technical-academic support, and technology troubleshooting. Technically proficient, analytical,
+    and solution-oriented professional with a solid foundation in logic, databases, and systems.
+    Seeking an opportunity to grow professionally in the technology and infrastructure field.
+  </p>
+
+  <h2>Education</h2>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="edu1-title">Bachelor's Degree in Simulation and Video Game Development – UAI</div>
+    <div class="subtitle" contenteditable="true" data-key="edu1-sub">Final stage – Thesis in progress</div>
+  </div>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="edu2-title">Technical Degree in Video Game Development – UAI</div>
+    <div class="subtitle" contenteditable="true" data-key="edu2-sub">Degree obtained</div>
+  </div>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="edu3-title">Bilingual High School Diploma in Natural Sciences – Balmoral College</div>
+  </div>
+
+  <h2>Experience</h2>
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="exp1-title">Widow Games – Junior Developer</div>
+    <ul>
+      <li contenteditable="true" data-key="exp1-1">Created and edited maps for Fortnite</li>
+      <li contenteditable="true" data-key="exp1-2">Worked under technical guidelines and strict deadlines</li>
+      <li contenteditable="true" data-key="exp1-3">Utilized digital tools and collaborative environments</li>
+      <li contenteditable="true" data-key="exp1-4">Resolved technical issues and performed iterative adjustments</li>
+    </ul>
+  </div>
+
+  <div class="section-item">
+    <div class="title" contenteditable="true" data-key="exp2-title">Universidad Abierta Interamericana – Teaching Assistant</div>
+    <ul>
+      <li contenteditable="true" data-key="exp2-1">Provided technical and academic assistance to students</li>
+      <li contenteditable="true" data-key="exp2-2">Supported practical assignments and laboratory activities</li>
+      <li contenteditable="true" data-key="exp2-3">Addressed and resolved technical queries</li>
+      <li contenteditable="true" data-key="exp2-4">Coordinated work with faculty members</li>
+    </ul>
+  </div>
+
+  <h2>Technical Support &amp; Troubleshooting</h2>
+  <ul>
+    <li contenteditable="true" data-key="sup1">Diagnosed and resolved hardware and software issues</li>
+    <li contenteditable="true" data-key="sup2">Installed and configured operating systems</li>
+    <li contenteditable="true" data-key="sup3">Troubleshot system errors, drivers, and application failures</li>
+    <li contenteditable="true" data-key="sup4">Provided support to users with varying levels of technical expertise</li>
+    <li contenteditable="true" data-key="sup5">Implemented practical solutions for recurring issues</li>
+  </ul>
+
+  <h2>Technical Skills</h2>
+  <div class="skills-grid">
+    <ul>
+      <li contenteditable="true" data-key="sk1"><strong>Operating Systems:</strong> Linux (Ubuntu), Windows</li>
+      <li contenteditable="true" data-key="sk2"><strong>Programming:</strong> C#, Python, C++</li>
+      <li contenteditable="true" data-key="sk3"><strong>Development:</strong> Windows Forms, OOP, CRUD Operations</li>
+    </ul>
+    <ul>
+      <li contenteditable="true" data-key="sk4"><strong>Databases:</strong> SQL, CRUD</li>
+      <li contenteditable="true" data-key="sk5"><strong>Tools:</strong> Git, IDEs</li>
+      <li contenteditable="true" data-key="sk6"><strong>Networking:</strong> General knowledge</li>
+    </ul>
+  </div>
+
+  <h2>Soft Skills</h2>
+  <ul class="soft-skills-grid">
+    <li contenteditable="true" data-key="soft1">Problem-solving</li>
+    <li contenteditable="true" data-key="soft2">Fast learner</li>
+    <li contenteditable="true" data-key="soft3">Reliability and commitment</li>
+    <li contenteditable="true" data-key="soft4">Teamwork</li>
+    <li contenteditable="true" data-key="soft5">Clear communication</li>
+    <li contenteditable="true" data-key="soft6">Adaptability</li>
+  </ul>
+
+  <div class="two-col">
+    <div>
+      <h2>International Examinations</h2>
+      <ul>
+        <li contenteditable="true" data-key="exam1">Cambridge English: First (FCE) – B2</li>
+        <li contenteditable="true" data-key="exam2">IGCSE – Cambridge International</li>
+        <li contenteditable="true" data-key="exam3">DELF A1 – France Éducation International</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Languages</h2>
+      <ul>
+        <li contenteditable="true" data-key="lang1"><strong>Spanish:</strong> Native</li>
+        <li contenteditable="true" data-key="lang2"><strong>English:</strong> Advanced</li>
+        <li contenteditable="true" data-key="lang3"><strong>French:</strong> Basic</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ===================== FORMAT BAR =====================
+  let currentFontSize = 11;
+
+  function fmt(command) {
+    document.execCommand(command, false, null);
+    updateFormatButtons();
+  }
+
+  function changeFontSize(delta) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) {
+      // No selection: change global size
+      currentFontSize = Math.max(8, Math.min(20, currentFontSize + delta));
+      document.getElementById('sizeDisplay').textContent = currentFontSize;
+
+      // Apply to all visible CV text
+      const activeLang = document.getElementById('btn-es').classList.contains('active') ? 'es' : 'en';
+      const cv = document.getElementById('cv-' + activeLang);
+      cv.querySelectorAll('p, li, .title, .subtitle, .contact').forEach(el => {
+        const current = parseFloat(window.getComputedStyle(el).fontSize);
+        el.style.fontSize = (current + delta) + 'px';
+      });
+      return;
+    }
+    // Selection exists: apply fontSize to selection via span
+    const range = sel.getRangeAt(0);
+    const span = document.createElement('span');
+    const parentEl = sel.anchorNode.parentElement;
+    const currentSize = parseFloat(window.getComputedStyle(parentEl).fontSize);
+    const newSize = Math.max(8, Math.min(24, currentSize + delta));
+    span.style.fontSize = newSize + 'px';
+    range.surroundContents(span);
+    document.getElementById('sizeDisplay').textContent = Math.round(newSize);
+  }
+
+  function applyColor(color) {
+    document.execCommand('foreColor', false, color);
+  }
+
+  function applyHighlight(color) {
+    document.execCommand('hiliteColor', false, color);
+  }
+
+  function applyFont(fontName) {
+    document.execCommand('fontName', false, fontName);
+  }
+
+  function clearFormatting() {
+    document.execCommand('removeFormat', false, null);
+    showToast('✓ Formato limpiado');
+  }
+
+  // Update active state of format buttons based on cursor position
+  function updateFormatButtons() {
+    document.getElementById('btnBold').classList.toggle('active', document.queryCommandState('bold'));
+    document.getElementById('btnItalic').classList.toggle('active', document.queryCommandState('italic'));
+    document.getElementById('btnUnderline').classList.toggle('active', document.queryCommandState('underline'));
+    document.getElementById('btnStrike').classList.toggle('active', document.queryCommandState('strikeThrough'));
+  }
+
+  // Update format button states on selection change
+  document.addEventListener('selectionchange', updateFormatButtons);
+
+  // ===================== LANGUAGE SWITCH =====================
+  function switchLang(lang) {
+    document.getElementById('cv-es').classList.toggle('hidden', lang !== 'es');
+    document.getElementById('cv-en').classList.toggle('hidden', lang !== 'en');
+    document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+  }
+
+  // ===================== PDF EXPORT =====================
+  function exportPDF(lang) {
+    // Disable contenteditable for clean print
+    document.querySelectorAll('[contenteditable]').forEach(el => el.blur());
+
+    const target = document.getElementById('cv-' + lang);
+    const other = document.getElementById('cv-' + (lang === 'es' ? 'en' : 'es'));
+
+    target.classList.remove('hidden');
+    target.classList.add('print-target');
+    other.classList.add('hidden');
+    other.classList.remove('print-target');
+
+    window.print();
+
+    target.classList.remove('print-target');
+    const currentLang = document.getElementById('btn-es').classList.contains('active') ? 'es' : 'en';
+    switchLang(currentLang);
+  }
+
+  // ===================== TOAST NOTIFICATIONS =====================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ===================== TRANSLATION =====================
+  let translateTimer = null;
+
+  // Detect which CV container the element belongs to
+  function getLangOf(el) {
+    return el.closest('#cv-es') ? 'es' : 'en';
+  }
+
+  // Find the matching element in the other language by data-key
+  function getMirror(el) {
+    const key = el.getAttribute('data-key');
+    if (!key) return null;
+    const lang = getLangOf(el);
+    const otherCV = lang === 'es' ? 'cv-en' : 'cv-es';
+    return document.querySelector('#' + otherCV + ' [data-key="' + key + '"]');
+  }
+
+  // Shared keys (like name, exams) are copied directly; translatable keys use API
+  const NO_TRANSLATE_KEYS = ['name', 'contact-es', 'contact-en', 'exam1', 'exam2', 'exam3'];
+
+  async function translateText(text, fromLang, toLang) {
+    const langPair = fromLang + '|' + toLang;
+    try {
+      const resp = await fetch(
+        'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + langPair
+      );
+      const data = await resp.json();
+      if (data.responseStatus === 200 && data.responseData.translatedText) {
+        let result = data.responseData.translatedText;
+        // MyMemory sometimes returns all-caps for short texts
+        if (result === result.toUpperCase() && text !== text.toUpperCase()) {
+          result = result.charAt(0).toUpperCase() + result.slice(1).toLowerCase();
+        }
+        return result;
+      }
+    } catch (e) {
+      console.warn('Translation failed:', e);
+    }
+    return null;
+  }
+
+  // Handle edits: on blur, translate to the other language
+  document.addEventListener('focusout', function(e) {
+    const el = e.target;
+    if (!el.hasAttribute || !el.hasAttribute('contenteditable') || !el.getAttribute('data-key')) return;
+
+    const key = el.getAttribute('data-key');
+    const mirror = getMirror(el);
+    if (!mirror) return;
+
+    const text = el.innerText.trim();
+    if (!text) return;
+
+    // For shared/non-translatable keys, just copy
+    if (NO_TRANSLATE_KEYS.includes(key)) {
+      mirror.innerHTML = el.innerHTML;
+      autoSaveDraft();
+      return;
+    }
+
+    const fromLang = getLangOf(el) === 'es' ? 'es' : 'en';
+    const toLang = fromLang === 'es' ? 'en' : 'es';
+
+    // Show translating indicator
+    el.classList.add('translating');
+
+    translateText(text, fromLang, toLang).then(translated => {
+      el.classList.remove('translating');
+      if (translated) {
+        mirror.innerText = translated;
+        showToast(fromLang === 'es' ? '✓ Traducido al inglés' : '✓ Translated to Spanish');
+      } else {
+        showToast('⚠ No se pudo traducir');
+      }
+      autoSaveDraft();
+    });
+  });
+
+  // ===================== AUTO-SAVE DRAFT =====================
+  function autoSaveDraft() {
+    const data = collectCVData();
+    localStorage.setItem('cv_draft', JSON.stringify(data));
+  }
+
+  // Collect all editable content from both CVs
+  function collectCVData() {
+    const data = { es: {}, en: {} };
+    document.querySelectorAll('#cv-es [data-key]').forEach(el => {
+      data.es[el.getAttribute('data-key')] = el.innerHTML;
+    });
+    document.querySelectorAll('#cv-en [data-key]').forEach(el => {
+      data.en[el.getAttribute('data-key')] = el.innerHTML;
+    });
+    return data;
+  }
+
+  // Apply saved data to the DOM
+  function applyCVData(data) {
+    if (data.es) {
+      Object.entries(data.es).forEach(([key, html]) => {
+        const el = document.querySelector('#cv-es [data-key="' + key + '"]');
+        if (el) el.innerHTML = html;
+      });
+    }
+    if (data.en) {
+      Object.entries(data.en).forEach(([key, html]) => {
+        const el = document.querySelector('#cv-en [data-key="' + key + '"]');
+        if (el) el.innerHTML = html;
+      });
+    }
+  }
+
+  // ===================== VERSION HISTORY =====================
+  function getVersions() {
+    try {
+      return JSON.parse(localStorage.getItem('cv_versions') || '[]');
+    } catch { return []; }
+  }
+
+  function saveVersions(versions) {
+    localStorage.setItem('cv_versions', JSON.stringify(versions));
+  }
+
+  function saveVersion() {
+    const versions = getVersions();
+    const now = new Date();
+    const label = now.toLocaleDateString('es-AR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+
+    versions.unshift({
+      id: Date.now(),
+      label: label,
+      date: now.toISOString(),
+      data: collectCVData()
+    });
+
+    // Keep max 20 versions
+    if (versions.length > 20) versions.length = 20;
+
+    saveVersions(versions);
+    showToast('💾 Versión guardada: ' + label);
+  }
+
+  function openHistory() {
+    const versions = getVersions();
+    const list = document.getElementById('historyList');
+
+    if (versions.length === 0) {
+      list.innerHTML = '<div class="empty-history">No hay versiones guardadas.<br>Usá "Guardar versión" para crear una.</div>';
+    } else {
+      list.innerHTML = versions.map((v, i) => `
+        <div class="history-item">
+          <div class="info">
+            <div class="date">${v.label}</div>
+            <div class="label">Versión #${versions.length - i}</div>
+          </div>
+          <div class="actions">
+            <button class="btn-restore" onclick="restoreVersion(${v.id})">Restaurar</button>
+            <button class="btn-delete" onclick="deleteVersion(${v.id})">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('historyOverlay').classList.add('open');
+  }
+
+  function closeHistory() {
+    document.getElementById('historyOverlay').classList.remove('open');
+  }
+
+  function restoreVersion(id) {
+    const versions = getVersions();
+    const version = versions.find(v => v.id === id);
+    if (!version) return;
+
+    applyCVData(version.data);
+    autoSaveDraft();
+    closeHistory();
+    showToast('✓ Versión restaurada: ' + version.label);
+  }
+
+  function deleteVersion(id) {
+    let versions = getVersions();
+    versions = versions.filter(v => v.id !== id);
+    saveVersions(versions);
+    openHistory(); // Refresh list
+    showToast('🗑 Versión eliminada');
+  }
+
+  // ===================== LOAD DRAFT ON START =====================
+  (function() {
+    const draft = localStorage.getItem('cv_draft');
+    if (draft) {
+      try {
+        applyCVData(JSON.parse(draft));
+      } catch(e) {}
+    }
+  })();
+</script>
+
+</body>
+</html>
